@@ -1,0 +1,38 @@
+{
+  "name": "claude-panel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A floating macOS panel that shows what your Claude Code sessions are doing — live status across every chat, a personal to-do list, and usage stats. Reads ~/.claude locally; no API, no telemetry.",
+  "license": "MIT",
+  "author": "Jan Štok",
+  "homepage": "https://github.com/Honzassss/claude-panel#readme",
+  "repository": { "type": "git", "url": "https://github.com/Honzassss/claude-panel.git" },
+  "bugs": { "url": "https://github.com/Honzassss/claude-panel/issues" },
+  "keywords": [
+    "claude", "claude-code", "anthropic", "ai", "dashboard", "menu-bar",
+    "macos", "electron", "productivity", "developer-tools"
+  ],
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/run.js",
+    "data": "node lib/claude-data.js",
+    "pack": "electron-builder --mac --dir",
+    "dist": "electron-builder --mac"
+  },
+  "build": {
+    "appId": "com.claudepanel.app",
+    "productName": "Claude Panel",
+    "files": ["main.js", "preload.js", "lib/**", "renderer/**"],
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "target": "dir",
+      "icon": "assets/icon.icns",
+      "extendInfo": { "LSUIElement": true }
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^26.8.1"
+  }
+}

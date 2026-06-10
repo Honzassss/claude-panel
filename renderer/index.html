@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self';" />
+  <title>Claude Panel</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="panel">
+    <header class="titlebar" id="titlebar">
+      <div class="brand">
+        <span class="spark" aria-hidden="true"></span>
+        <span class="brand-name">Claude</span>
+        <span class="pill" id="active-pill">0</span>
+        <span class="mini-summary" id="mini-summary" hidden></span>
+      </div>
+      <div class="actions">
+        <button class="icon-btn" id="btn-stats" title="Stats">
+          <svg viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M2 13h12v1.2H2zM3.4 7.5h2v4.3h-2zM7 4h2v7.8H7zM10.6 9h2v2.8h-2z"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-settings" title="Settings">
+          <svg viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M8 5.5A2.5 2.5 0 1 0 8 10.5 2.5 2.5 0 0 0 8 5.5zm6.4 2.5a4.6 4.6 0 0 0-.1-.9l1.3-1-1.3-2.2-1.6.6a4.7 4.7 0 0 0-1.5-.9L10.8 2H8.2L8 3.7a4.7 4.7 0 0 0-1.5.9L4.9 4 3.6 6.2l1.3 1a4.6 4.6 0 0 0 0 1.7l-1.3 1L4.9 12l1.6-.6c.45.38.96.68 1.5.9L8.2 14h2.6l.3-1.7c.54-.22 1.05-.52 1.5-.9l1.6.6 1.3-2.2-1.3-1c.06-.3.1-.6.1-.9z"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-mini" title="Minimize">
+          <svg viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M3 7.25h10v1.5H3z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="onboard" class="onboard" hidden>
+      <span class="ob-text" id="ob-text"></span>
+      <button class="ob-x" id="ob-dismiss" title="Dismiss">×</button>
+    </div>
+
+    <div id="body">
+      <!-- ============ MAIN VIEW ============ -->
+      <div id="main-view">
+        <section class="block">
+          <div class="block-head">
+            <span>Chats</span>
+            <span class="legend">
+              <i class="dot working"></i>working
+              <i class="dot waiting"></i>needs you
+              <i class="dot idle"></i>idle
+            </span>
+          </div>
+          <div id="chats" class="chats"></div>
+          <div id="chats-empty" class="empty" hidden>No running chats. Start <code>claude</code> in a terminal.</div>
+        </section>
+
+        <section class="block">
+          <div class="block-head">
+            <span>My plan</span>
+            <span class="todo-meta" id="todo-meta"></span>
+          </div>
+          <form id="todo-form" class="todo-add" autocomplete="off">
+            <input id="todo-input" type="text" placeholder="What needs doing…" maxlength="200" />
+            <button type="submit" class="add-btn" title="Add">+</button>
+          </form>
+          <ul id="todo-list" class="todo-list"></ul>
+        </section>
+      </div>
+
+      <!-- ============ SETTINGS VIEW ============ -->
+      <div id="settings-view" hidden>
+        <div class="set-head">
+          <button id="set-back" class="back-btn" title="Back">
+            <svg viewBox="0 0 16 16" width="13" height="13"><path fill="currentColor" d="M10 3 5 8l5 5 1-1-4-4 4-4z"/></svg>
+            Back
+          </button>
+          <span class="set-title">Settings</span>
+        </div>
+
+        <div class="set-group">
+          <div class="set-label">Screen corner</div>
+          <div class="seg corners" id="seg-corner">
+            <button data-v="topLeft" title="Top-left">◤</button>
+            <button data-v="topRight" title="Top-right">◥</button>
+            <button data-v="bottomLeft" title="Bottom-left">◣</button>
+            <button data-v="bottomRight" title="Bottom-right">◢</button>
+          </div>
+        </div>
+
+        <div class="set-group">
+          <div class="set-label">Display</div>
+          <div class="seg" id="seg-mode">
+            <button data-v="always">Always visible</button>
+            <button data-v="hotcorner">Reveal from corner</button>
+          </div>
+        </div>
+
+        <div class="set-group" id="grp-sticky" hidden>
+          <div class="set-label">On corner hover</div>
+          <div class="seg" id="seg-sticky">
+            <button data-v="sticky">Keep open</button>
+            <button data-v="auto">Auto-hide</button>
+          </div>
+          <div class="set-hint" id="hint-sticky"></div>
+        </div>
+
+        <div class="set-group" id="grp-delay" hidden>
+          <div class="set-label">Hide after <span id="delay-val" class="val">0.8 s</span></div>
+          <input type="range" id="rng-delay" min="300" max="3000" step="100" />
+        </div>
+
+        <div class="set-group">
+          <div class="set-label">Panel width</div>
+          <div class="seg" id="seg-width">
+            <button data-v="320">Narrow</button>
+            <button data-v="360">Normal</button>
+            <button data-v="440">Wide</button>
+          </div>
+        </div>
+
+        <div class="set-group">
+          <div class="set-label">Refresh data</div>
+          <div class="seg" id="seg-poll">
+            <button data-v="1000">1 s</button>
+            <button data-v="3000">3 s</button>
+            <button data-v="5000">5 s</button>
+          </div>
+        </div>
+
+        <div class="set-group">
+          <div class="set-label">Sound alert when a chat needs you</div>
+          <div class="seg" id="seg-notify">
+            <button data-v="on">On</button>
+            <button data-v="off">Off</button>
+          </div>
+        </div>
+
+        <div class="set-group row" id="grp-finish">
+          <div class="set-label">…also when a chat finishes &amp; waits</div>
+          <button class="switch" id="sw-finish" role="switch" aria-checked="true"></button>
+        </div>
+
+        <div class="set-group row" id="grp-sound">
+          <div class="set-label">Sound</div>
+          <div class="sound-row">
+            <select id="sel-sound" class="select">
+              <option value="Glass">Glass</option>
+              <option value="Ping">Ping</option>
+              <option value="Hero">Hero</option>
+              <option value="Submarine">Submarine</option>
+              <option value="Funk">Funk</option>
+              <option value="Pop">Pop</option>
+              <option value="Tink">Tink</option>
+              <option value="Sosumi">Sosumi</option>
+              <option value="none">None</option>
+            </select>
+            <button id="sound-test" class="sound-test" title="Play sound">▶</button>
+          </div>
+        </div>
+
+        <div class="set-group row">
+          <div class="set-label">Launch at login</div>
+          <button class="switch" id="sw-login" role="switch" aria-checked="false"></button>
+        </div>
+
+        <div class="set-foot">Claude Panel · toggle <kbd>⌘⇧\</kbd></div>
+      </div>
+
+      <!-- ============ STATS VIEW ============ -->
+      <div id="stats-view" hidden>
+        <div class="set-head">
+          <button id="stats-back" class="back-btn" title="Back">
+            <svg viewBox="0 0 16 16" width="13" height="13"><path fill="currentColor" d="M10 3 5 8l5 5 1-1-4-4 4-4z"/></svg>
+            Back
+          </button>
+          <span class="set-title">Stats &amp; activity</span>
+        </div>
+        <div id="stats-loading" class="empty">Computing from transcripts…</div>
+        <div id="stats-body" hidden>
+          <div class="today-card" id="today-card"></div>
+          <div class="stat-tiles" id="stat-tiles"></div>
+          <div class="stats-label">Output tokens / day</div>
+          <div class="bars" id="stats-bars"></div>
+          <div class="stats-label">By project</div>
+          <div class="proj-list" id="stats-projects"></div>
+          <div class="stats-label">Completed tasks by day</div>
+          <div class="todo-history" id="todo-history"></div>
+          <div class="stats-foot" id="stats-foot"></div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="statusbar" id="statusbar">
+      <span id="clock">—</span>
+      <span class="sep">·</span>
+      <span id="poll-status">starting…</span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

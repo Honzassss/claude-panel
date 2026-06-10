@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.log
+state.json
+assets/icon.iconset/
+.DS_Store
+
+# internal dev log — not part of the public project
+NIGHT-LOG.md
